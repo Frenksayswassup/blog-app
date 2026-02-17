@@ -1,0 +1,103 @@
+<%- include("partials/header") %>
+
+<section class="post-page">
+  <a href="/<%= post.categoryData ? '?category=' + post.category : '' %>" class="back-link">&larr; All posts</a>
+
+  <article class="post-full">
+
+    <!-- Category Badge -->
+    <% if (post.categoryData) { %>
+      <a href="/?category=<%= post.category %>" class="cat-badge cat-badge-lg" style="--cat-color: <%= post.categoryData.color %>">
+        <%= post.categoryData.emoji %> <%= post.categoryData.name %>
+      </a>
+    <% } %>
+
+    <!-- Title -->
+    <header class="post-header">
+      <h1 class="post-title"><%= post.title %></h1>
+      <div class="post-meta">
+        <span class="post-author">By <strong><%= post.author %></strong></span>
+        <span class="meta-sep">&middot;</span>
+        <time class="post-date"><%= post.date %></time>
+        <% if (post.updatedDate) { %>
+          <span class="meta-sep">&middot;</span>
+          <span class="post-updated">✏️ Edited <%= post.updatedDate %></span>
+        <% } %>
+      </div>
+    </header>
+
+    <!-- Cover Image -->
+    <% if (post.image) { %>
+      <div class="post-cover">
+        <img src="<%= post.image %>" alt="<%= post.title %>" />
+      </div>
+    <% } %>
+
+    <!-- Content -->
+    <div class="post-content">
+      <%- post.content.replace(/\n/g, "<br>") %>
+    </div>
+
+    <!-- Actions -->
+    <footer class="post-footer">
+      <a href="/posts/<%= post.id %>/edit" class="btn btn-outline">✏️ Edit Post</a>
+      <form action="/posts/<%= post.id %>?_method=DELETE" method="POST" class="inline-form">
+        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this post?')">
+          🗑️ Delete Post
+        </button>
+      </form>
+    </footer>
+  </article>
+
+  <!-- ===== Comments Section ===== -->
+  <section class="comments-section" id="comments">
+    <h2 class="comments-title">💬 Comments (<%= post.comments.length %>)</h2>
+
+    <!-- Comment Form -->
+    <form action="/posts/<%= post.id %>/comments" method="POST" class="comment-form">
+      <div class="comment-form-row">
+        <input
+          type="text"
+          name="commentAuthor"
+          placeholder="Your name (optional)"
+          class="comment-author-input"
+        />
+      </div>
+      <div class="comment-form-row">
+        <textarea
+          name="commentText"
+          placeholder="Write a comment..."
+          rows="3"
+          required
+          class="comment-text-input"
+        ></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">💬 Post Comment</button>
+    </form>
+
+    <!-- Comments List -->
+    <% if (post.comments.length > 0) { %>
+      <div class="comments-list">
+        <% post.comments.forEach(function(comment) { %>
+          <div class="comment-card">
+            <div class="comment-header">
+              <span class="comment-avatar"><%= comment.author.charAt(0).toUpperCase() %></span>
+              <div class="comment-info">
+                <strong class="comment-name"><%= comment.author %></strong>
+                <span class="comment-date"><%= comment.date %> at <%= comment.time %></span>
+              </div>
+              <form action="/posts/<%= post.id %>/comments/<%= comment.id %>?_method=DELETE" method="POST" class="inline-form">
+                <button type="submit" class="comment-delete" title="Delete comment">&times;</button>
+              </form>
+            </div>
+            <p class="comment-text"><%= comment.text %></p>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="no-comments">No comments yet. Be the first to share your thoughts!</p>
+    <% } %>
+  </section>
+</section>
+
+<%- include("partials/footer") %>

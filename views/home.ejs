@@ -1,0 +1,71 @@
+<%- include("partials/header") %>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <% if (activeCategory) { %>
+    <h1 class="hero-title"><%= activeCategory.emoji %> <%= activeCategory.name %></h1>
+    <p class="hero-subtitle">Browse all posts in <em><%= activeCategory.name %></em></p>
+  <% } else { %>
+    <h1 class="hero-title">Welcome to <em>The Daily Draft</em> ✍️</h1>
+    <p class="hero-subtitle">A place for your thoughts, stories, and ideas. 📸 Upload photos, 💬 leave comments, and explore categories.</p>
+  <% } %>
+</section>
+
+<!-- ===== Posts ===== -->
+<% if (posts.length === 0) { %>
+  <section class="empty-state">
+    <div class="empty-card">
+      <p class="empty-icon">✏️</p>
+      <h2>No posts yet</h2>
+      <p>Your blog is a blank canvas. Start writing your first post!</p>
+      <a href="/posts/new" class="btn btn-primary">✏️ Create Your First Post</a>
+    </div>
+  </section>
+<% } else { %>
+  <section class="posts-grid">
+    <% posts.forEach(function(post) { %>
+      <article class="post-card">
+        <% if (post.image) { %>
+          <div class="post-card-image">
+            <a href="/posts/<%= post.id %>">
+              <img src="<%= post.image %>" alt="<%= post.title %>" />
+            </a>
+          </div>
+        <% } %>
+        <div class="post-card-body">
+          <div class="post-meta">
+            <% if (post.categoryData) { %>
+              <span class="cat-badge" style="--cat-color: <%= post.categoryData.color %>">
+                <%= post.categoryData.emoji %> <%= post.categoryData.name %>
+              </span>
+            <% } %>
+            <span class="post-author"><%= post.author %></span>
+            <span class="meta-sep">&middot;</span>
+            <time class="post-date"><%= post.date %></time>
+          </div>
+          <h2 class="post-card-title">
+            <a href="/posts/<%= post.id %>"><%= post.title %></a>
+          </h2>
+          <p class="post-excerpt">
+            <%= post.content.length > 180 ? post.content.substring(0, 180) + "..." : post.content %>
+          </p>
+          <div class="post-card-footer">
+            <span class="comment-count">💬 <%= post.comments.length %></span>
+            <% if (post.image) { %>
+              <span class="has-photo">📸 Photo</span>
+            <% } %>
+          </div>
+        </div>
+        <div class="post-card-actions">
+          <a href="/posts/<%= post.id %>" class="btn btn-sm">Read</a>
+          <a href="/posts/<%= post.id %>/edit" class="btn btn-sm btn-outline">✏️ Edit</a>
+          <form action="/posts/<%= post.id %>?_method=DELETE" method="POST" class="inline-form">
+            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this post?')">🗑️ Delete</button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+
+<%- include("partials/footer") %>

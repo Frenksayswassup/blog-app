@@ -1,0 +1,97 @@
+<%- include("partials/header") %>
+
+<section class="form-page">
+  <a href="/" class="back-link">&larr; Back to all posts</a>
+  <h1 class="form-title">✏️ Write a New Post</h1>
+
+  <form action="/posts" method="POST" enctype="multipart/form-data" class="post-form">
+
+    <!-- Category -->
+    <div class="form-group">
+      <label for="category">Category</label>
+      <div class="category-select">
+        <% categories.forEach(function(cat) { %>
+          <label class="cat-radio" style="--cat-color: <%= cat.color %>">
+            <input
+              type="radio"
+              name="category"
+              value="<%= cat.slug %>"
+              <%= (preselect === cat.slug) ? 'checked' : '' %>
+              required
+            />
+            <span class="cat-radio-label"><%= cat.emoji %> <%= cat.name %></span>
+          </label>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <div class="form-group">
+      <label for="title">✏️ Title</label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        placeholder="Give your post a title..."
+        required
+        autofocus
+      />
+    </div>
+
+    <!-- Author -->
+    <div class="form-group">
+      <label for="author">👤 Author</label>
+      <input
+        type="text"
+        id="author"
+        name="author"
+        placeholder="Your name (optional — defaults to Anonymous)"
+      />
+    </div>
+
+    <!-- Image Upload -->
+    <div class="form-group">
+      <label for="image">📸 Cover Photo <span class="label-hint">(optional, max 5MB)</span></label>
+      <div class="file-upload-area" id="dropZone">
+        <input type="file" id="image" name="image" accept="image/*" class="file-input" />
+        <div class="file-upload-text">
+          <span class="upload-icon">📷</span>
+          <p>Drag & drop an image here, or <strong>click to browse</strong></p>
+          <p class="file-hint">JPG, PNG, GIF, WEBP</p>
+        </div>
+        <div class="file-preview" id="imagePreview" style="display:none;">
+          <img id="previewImg" alt="Preview" />
+          <button type="button" class="remove-preview" id="removeImage">&times;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="form-group">
+      <label for="content">📝 Content</label>
+      <div class="editor-toolbar" id="editorToolbar">
+        <button type="button" class="btn btn-sm" data-action="highlight">Highlight</button>
+        <button type="button" class="btn btn-sm" data-action="circle">Circle</button>
+        <button type="button" class="btn btn-sm" data-action="clear">Clear Format</button>
+      </div>
+
+      <div id="editor" class="editor" contenteditable="true" aria-label="Post content editor" placeholder="Start writing your thoughts..."></div>
+      <div id="editorContextMenu" class="editor-contextmenu" style="display:none;">
+        <button type="button" class="btn btn-sm" data-color="yellow">Highlight Yellow</button>
+        <button type="button" class="btn btn-sm" data-color="pink">Highlight Pink</button>
+        <button type="button" class="btn btn-sm" data-color="mint">Highlight Mint</button>
+        <button type="button" class="btn btn-sm" data-color="blue">Highlight Blue</button>
+        <button type="button" class="btn btn-sm" data-action="draw">Draw Circle</button>
+      </div>
+      <canvas id="drawLayer" class="draw-layer" style="display:none;"></canvas>
+      <textarea id="content" name="content" rows="14" placeholder="Start writing your thoughts..." required style="display:none;"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">🚀 Publish Post</button>
+      <a href="/" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include("partials/footer") %>
